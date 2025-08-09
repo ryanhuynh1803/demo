@@ -166,9 +166,8 @@ const Results: React.FC<ResultsProps> = ({ results, onRestart }) => {
                 </CardContent>
             </Card>
 
-            <div className="navigation mt-6">
+            <div className="navigation mt-6" style={{ justifyContent: 'center' }}>
                 <button className="btn btn-primary" onClick={onRestart}>🔄 Làm lại từ đầu</button>
-                <button className="btn btn-secondary" onClick={() => alert('Tính năng đang được phát triển!')}>📥 Tải báo cáo (PDF)</button>
             </div>
         </div>
     );
