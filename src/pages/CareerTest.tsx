@@ -164,8 +164,8 @@ const CareerTest = () => {
                         <p style={{ color: '#667eea', marginBottom: '15px', fontStyle: 'italic' }}>💡 Chọn đáp án phù hợp nhất với bạn. Hệ thống sẽ tự động chuyển câu tiếp theo.</p>
                         <div className="options">
                             {q.options.map((opt: MBTIOption, index: number) => (
-                                <label key={index} className={`option ${answers.mbti[currentQuestion] === opt.value ? 'selected' : ''}`} onClick={() => selectOption('mbti', opt.value)}>
-                                    <input type="radio" name={`mbti_${currentQuestion}`} value={opt.value} checked={answers.mbti[currentQuestion] === opt.value} readOnly />
+                                <label key={index} className={`option ${answers.mbti[currentQuestion] === opt.value ? 'selected' : ''}`}>
+                                    <input type="radio" name={`mbti_${currentQuestion}`} value={opt.value} checked={answers.mbti[currentQuestion] === opt.value} onChange={() => selectOption('mbti', opt.value)} />
                                     {String.fromCharCode(97 + index)}) {opt.text}
                                 </label>
                             ))}
@@ -184,8 +184,8 @@ const CareerTest = () => {
                         <p style={{ color: '#667eea', marginBottom: '15px', fontStyle: 'italic' }}>💡 Chọn phương án phản ánh đúng nhất cách bạn sẽ phản ứng. Hệ thống sẽ tự động chuyển câu tiếp theo.</p>
                         <div className="options">
                             {q.options.map((opt: EQOption, index: number) => (
-                                <label key={index} className={`option ${answers.eq[currentQuestion] === opt.score ? 'selected' : ''}`} onClick={() => selectOption('eq', opt.score)}>
-                                    <input type="radio" name={`eq_${currentQuestion}`} value={opt.score} checked={answers.eq[currentQuestion] === opt.score} readOnly />
+                                <label key={index} className={`option ${answers.eq[currentQuestion] === opt.score ? 'selected' : ''}`}>
+                                    <input type="radio" name={`eq_${currentQuestion}`} value={opt.score} checked={answers.eq[currentQuestion] === opt.score} onChange={() => selectOption('eq', opt.score)} />
                                     {String.fromCharCode(97 + index)}) {opt.text}
                                 </label>
                             ))}
@@ -223,8 +223,8 @@ const CareerTest = () => {
                         <h3>Hãy chọn 5 giá trị quan trọng nhất đối với bạn trong công việc tương lai:</h3>
                         <div className="checkbox-group">
                             {testData.values.map(value => (
-                                <label key={value.id} className={`checkbox-option ${answers.values.includes(value.id) ? 'selected' : ''}`} onClick={() => toggleValue(value.id)}>
-                                    <input type="checkbox" id={value.id} value={value.id} checked={answers.values.includes(value.id)} readOnly />
+                                <label key={value.id} className={`checkbox-option ${answers.values.includes(value.id) ? 'selected' : ''}`}>
+                                    <input type="checkbox" id={value.id} value={value.id} checked={answers.values.includes(value.id)} onChange={() => toggleValue(value.id)} />
                                     {value.text}
                                 </label>
                             ))}
