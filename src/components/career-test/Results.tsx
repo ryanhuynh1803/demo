@@ -57,10 +57,10 @@ const Results: React.FC<ResultsProps> = ({ results, onRestart }) => {
                 <div className="eq-bars" id="eqResults">
                     {Object.keys(results.eq).map(key => {
                         const eq = results.eq[key];
-                        const percentage = (eq.score / 6) * 100;
+                        const percentage = (eq.score / 4) * 100; // Max score is 4 now
                         return (
                             <div className="eq-bar" key={key}>
-                                <div className="eq-bar-title">{eqLabels[key]}: {eq.score}/6 ({eq.level})</div>
+                                <div className="eq-bar-title">{eqLabels[key]}: {eq.score}/4 ({eq.level})</div>
                                 <div className="eq-progress">
                                     <div className="eq-progress-fill" style={{ width: `${percentage}%` }}></div>
                                 </div>

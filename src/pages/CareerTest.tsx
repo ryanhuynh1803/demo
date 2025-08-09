@@ -110,7 +110,8 @@ const CareerTest = () => {
         });
         Object.keys(eqResults).forEach(key => {
             const score = eqResults[key].score;
-            eqResults[key].level = score >= 5 ? 'Tốt' : score >= 3 ? 'Có tiềm năng' : 'Cần trau dồi';
+            // Max score is now 4 (2 questions, max 2 points each)
+            eqResults[key].level = score >= 3 ? 'Tốt' : score >= 2 ? 'Có tiềm năng' : 'Cần trau dồi';
         });
 
         const hollandResults: { [key: string]: number } = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
