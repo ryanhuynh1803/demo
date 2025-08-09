@@ -236,11 +236,6 @@ const CareerTest = () => {
     return (
         <div className="career-test-page">
             <div className="container">
-                <div className="header">
-                    <h1>🎯 HÀNH TRÌNH KHÁM PHÁ TIỀM NĂNG SỰ NGHIỆP</h1>
-                    <p>Khám phá bản thân - Định hướng tương lai</p>
-                </div>
-
                 {showResults ? (
                     <Results results={calculatedResults} onRestart={restartTest} />
                 ) : (
