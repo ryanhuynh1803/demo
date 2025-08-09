@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { testData, MBTIOption, EQOption } from '../data/careerTestData.ts';
-import Results from '../components/career-test/Results.tsx';
+import { testData } from '@/data/careerTestData.ts';
+import type { MBTIOption, EQOption } from '@/types/careerTest.ts';
+import Results from '@/components/career-test/Results.tsx';
 import './CareerTest.css';
 
 type AnswerState = {
