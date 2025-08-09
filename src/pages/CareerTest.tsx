@@ -158,7 +158,6 @@ const CareerTest = () => {
             const q = testData.mbti[currentQuestion];
             return (
                 <>
-                    <h2 className="section-title">🧠 Phần 1: Đánh giá Tính cách ({currentQuestion + 1}/{testData.mbti.length})</h2>
                     <div className="question">
                         <h3>{q.question}</h3>
                         <p style={{ color: '#667eea', marginBottom: '15px', fontStyle: 'italic' }}>💡 Chọn đáp án phù hợp nhất với bạn. Hệ thống sẽ tự động chuyển câu tiếp theo.</p>
@@ -178,7 +177,6 @@ const CareerTest = () => {
             const q = testData.eq[currentQuestion];
             return (
                 <>
-                    <h2 className="section-title">💝 Phần 2: Đánh giá Trí tuệ Cảm xúc ({currentQuestion + 1}/{testData.eq.length})</h2>
                     <div className="question">
                         <h3>{q.question}</h3>
                         <p style={{ color: '#667eea', marginBottom: '15px', fontStyle: 'italic' }}>💡 Chọn phương án phản ánh đúng nhất cách bạn sẽ phản ứng. Hệ thống sẽ tự động chuyển câu tiếp theo.</p>
@@ -199,7 +197,6 @@ const CareerTest = () => {
             const getRatingLabel = (rating: number) => ({ 1: 'Rất không thích', 2: 'Không thích', 3: 'Bình thường', 4: 'Thích', 5: 'Rất thích' }[rating] || '');
             return (
                 <>
-                    <h2 className="section-title">🎨 Phần 3: Đánh giá Sở thích Nghề nghiệp ({currentQuestion + 1}/{testData.holland.length})</h2>
                     <div className="question">
                         <h3>{q.question}</h3>
                         <p style={{ color: '#667eea', marginBottom: '15px', fontStyle: 'italic' }}>💡 Đánh giá mức độ yêu thích của bạn với hoạt động này:</p>
@@ -218,7 +215,6 @@ const CareerTest = () => {
         if (currentSection === 'values') {
             return (
                 <>
-                    <h2 className="section-title">⭐ Phần 4: Đánh giá Giá trị Nghề nghiệp</h2>
                     <div className="question">
                         <h3>Hãy chọn 5 giá trị quan trọng nhất đối với bạn trong công việc tương lai:</h3>
                         <div className="checkbox-group">
@@ -237,14 +233,6 @@ const CareerTest = () => {
         return null;
     };
 
-    const totalQuestions = testData.mbti.length + testData.eq.length + testData.holland.length + 1;
-    let completedQuestions = 0;
-    if (currentSection === 'mbti') completedQuestions = currentQuestion;
-    else if (currentSection === 'eq') completedQuestions = testData.mbti.length + currentQuestion;
-    else if (currentSection === 'holland') completedQuestions = testData.mbti.length + testData.eq.length + currentQuestion;
-    else if (currentSection === 'values') completedQuestions = testData.mbti.length + testData.eq.length + testData.holland.length;
-    const progress = (completedQuestions / totalQuestions) * 100;
-
     return (
         <div className="career-test-page">
             <div className="container">
@@ -257,10 +245,6 @@ const CareerTest = () => {
                     <Results results={calculatedResults} onRestart={restartTest} />
                 ) : (
                     <div className="test-card">
-                        <div className="progress-bar">
-                            <div className="progress-fill" style={{ width: `${progress}%` }}></div>
-                        </div>
-                        
                         <div id="testContent">
                             {renderQuestion()}
                         </div>
