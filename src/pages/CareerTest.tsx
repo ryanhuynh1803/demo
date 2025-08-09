@@ -99,8 +99,18 @@ const CareerTest = () => {
 
     const calculateAndShowResults = () => {
         const mbtiScores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
-        Object.values(answers.mbti).forEach(ans => { mbtiScores[ans as keyof typeof mbtiScores]++; });
-        const mbtiCode = (mbtiScores.E > mbtiScores.I ? 'E' : 'I') + (mbtiScores.S > mbtiScores.N ? 'S' : 'N') + (mbtiScores.T > mbtiScores.F ? 'T' : 'F') + (mbtiScores.J > mbtiScores.P ? 'J' : 'P');
+        testData.mbti.forEach((q, index) => {
+            const answer = answers.mbti[index];
+            if (answer) {
+                mbtiScores[answer as keyof typeof mbtiScores]++;
+            }
+        });
+        
+        const mbtiCode = 
+            (mbtiScores.E + mbtiScores.I > 0 ? (mbtiScores.E > mbtiScores.I ? 'E' : 'I') : '-') +
+            (mbtiScores.S + mbtiScores.N > 0 ? (mbtiScores.S > mbtiScores.N ? 'S' : 'N') : '-') +
+            (mbtiScores.T + mbtiScores.F > 0 ? (mbtiScores.T > mbtiScores.F ? 'T' : 'F') : '-') +
+            (mbtiScores.J + mbtiScores.P > 0 ? (mbtiScores.J > mbtiScores.P ? 'J' : 'P') : '-');
 
         const eqResults: { [key: string]: any } = {};
         testData.eq.forEach((q, index) => {
@@ -110,24 +120,22 @@ const CareerTest = () => {
         });
         Object.keys(eqResults).forEach(key => {
             const score = eqResults[key].score;
-            // Max score is now 4 (2 questions, max 2 points each)
-            eqResults[key].level = score >= 3 ? 'Tốt' : score >= 2 ? 'Có tiềm năng' : 'Cần trau dồi';
+            const maxScore = eqResults[key].count * 2;
+            eqResults[key].maxScore = maxScore;
+            eqResults[key].level = score >= maxScore * 0.75 ? 'Tốt' : score >= maxScore * 0.5 ? 'Có tiềm năng' : 'Cần trau dồi';
         });
 
         const hollandResults: { [key: string]: number } = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
         testData.holland.forEach((q, index) => {
-            hollandResults[q.group] += answers.holland[index] || 0;
+            if (answers.holland[index]) {
+                hollandResults[q.group] += answers.holland[index] || 0;
+            }
         });
 
         const finalResults = {
             mbti: {
                 code: mbtiCode,
-                percentages: {
-                    EI: Math.round((mbtiScores.E / (mbtiScores.E + mbtiScores.I)) * 100) || 0,
-                    SN: Math.round((mbtiScores.S / (mbtiScores.S + mbtiScores.N)) * 100) || 0,
-                    TF: Math.round((mbtiScores.T / (mbtiScores.T + mbtiScores.F)) * 100) || 0,
-                    JP: Math.round((mbtiScores.J / (mbtiScores.J + mbtiScores.P)) * 100) || 0,
-                }
+                scores: mbtiScores,
             },
             eq: eqResults,
             holland: hollandResults,

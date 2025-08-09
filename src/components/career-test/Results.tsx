@@ -31,6 +31,18 @@ const Results: React.FC<ResultsProps> = ({ results, onRestart }) => {
         return null;
     }
 
+    const { mbti, eq, holland } = results;
+
+    const renderMbtiDim = (dim1: keyof typeof mbti.scores, dim2: keyof typeof mbti.scores) => {
+        const score1 = mbti.scores[dim1];
+        const score2 = mbti.scores[dim2];
+        if (score1 + score2 === 0) {
+            return <span>{String(dim1)}/{String(dim2)}: N/A</span>;
+        }
+        const percent1 = Math.round((score1 / (score1 + score2)) * 100);
+        return <span>{String(dim1)}/{String(dim2)}: {percent1}% - {100 - percent1}%</span>;
+    };
+
     return (
         <div className="results test-card" id="results">
             <h2 className="section-title">🎉 KẾT QUẢ ĐÁNH GIÁ HƯỚNG NGHIỆP</h2>
@@ -38,15 +50,13 @@ const Results: React.FC<ResultsProps> = ({ results, onRestart }) => {
             <div className="result-section">
                 <h3 className="result-title">🧠 Tính cách MBTI</h3>
                 <div className="mbti-result" id="mbtiResult">
-                    <div className="mbti-code" id="mbtiCode">{results.mbti.code}</div>
+                    <div className="mbti-code" id="mbtiCode">{mbti.code}</div>
                     <div id="mbtiDescription">
                         <p style={{ marginBottom: '10px' }}>
-                            E/I: {results.mbti.percentages.EI}% - {100 - results.mbti.percentages.EI}% |
-                            S/N: {results.mbti.percentages.SN}% - {100 - results.mbti.percentages.SN}%
+                            {renderMbtiDim('E', 'I')} | {renderMbtiDim('S', 'N')}
                         </p>
                         <p>
-                            T/F: {results.mbti.percentages.TF}% - {100 - results.mbti.percentages.TF}% |
-                            J/P: {results.mbti.percentages.JP}% - {100 - results.mbti.percentages.JP}%
+                            {renderMbtiDim('T', 'F')} | {renderMbtiDim('J', 'P')}
                         </p>
                     </div>
                 </div>
@@ -55,12 +65,12 @@ const Results: React.FC<ResultsProps> = ({ results, onRestart }) => {
             <div className="result-section">
                 <h3 className="result-title">💝 Trí tuệ Cảm xúc (EQ)</h3>
                 <div className="eq-bars" id="eqResults">
-                    {Object.keys(results.eq).map(key => {
-                        const eq = results.eq[key];
-                        const percentage = (eq.score / 4) * 100; // Max score is 4 now
+                    {Object.keys(eq).map(key => {
+                        const eqItem = eq[key];
+                        const percentage = eqItem.maxScore > 0 ? (eqItem.score / eqItem.maxScore) * 100 : 0;
                         return (
                             <div className="eq-bar" key={key}>
-                                <div className="eq-bar-title">{eqLabels[key]}: {eq.score}/4 ({eq.level})</div>
+                                <div className="eq-bar-title">{eqLabels[key]}: {eqItem.score}/{eqItem.maxScore} ({eqItem.level})</div>
                                 <div className="eq-progress">
                                     <div className="eq-progress-fill" style={{ width: `${percentage}%` }}></div>
                                 </div>
@@ -73,10 +83,13 @@ const Results: React.FC<ResultsProps> = ({ results, onRestart }) => {
             <div className="result-section">
                 <h3 className="result-title">🎨 Sở thích Nghề nghiệp (Holland Code)</h3>
                 <div className="holland-chart" id="hollandResults">
-                    {Object.keys(results.holland).sort((a, b) => results.holland[b] - results.holland[a]).map(key => (
+                    {Object.keys(holland)
+                        .filter(key => holland[key] > 0)
+                        .sort((a, b) => holland[b] - holland[a])
+                        .map(key => (
                         <div className="holland-item" key={key}>
                             <div className="holland-letter">{key}</div>
-                            <div className="holland-score">{results.holland[key]}</div>
+                            <div className="holland-score">{holland[key]}</div>
                             <div className="holland-name">{hollandLabels[key]}</div>
                         </div>
                     ))}
