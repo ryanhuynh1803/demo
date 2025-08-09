@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { testData } from '@/data/careerTestData.ts';
 import type { MBTIOption, EQOption } from '@/types/careerTest.ts';
 import Results from '@/components/career-test/Results.tsx';
@@ -24,14 +24,18 @@ const CareerTest = () => {
     const [answers, setAnswers] = useState<AnswerState>(initialAnswers);
     const [showResults, setShowResults] = useState(false);
     const [calculatedResults, setCalculatedResults] = useState(null);
+    const messagesEndRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        // Auto-advance for MBTI and EQ questions
+        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    }, [currentSection, currentQuestion]);
+
+    useEffect(() => {
         if ((currentSection === 'mbti' && answers.mbti[currentQuestion] !== undefined) ||
             (currentSection === 'eq' && answers.eq[currentQuestion] !== undefined)) {
             const timer = setTimeout(() => {
                 nextQuestion();
-            }, 300);
+            }, 400);
             return () => clearTimeout(timer);
         }
     }, [answers, currentQuestion, currentSection]);
@@ -55,8 +59,6 @@ const CareerTest = () => {
             } else {
                 if (newValues.length < 5) {
                     newValues.push(valueId);
-                } else {
-                    alert('Bạn chỉ được chọn tối đa 5 giá trị.');
                 }
             }
             return { ...prev, values: newValues };
@@ -101,11 +103,8 @@ const CareerTest = () => {
         const mbtiScores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
         testData.mbti.forEach((q, index) => {
             const answer = answers.mbti[index];
-            if (answer) {
-                mbtiScores[answer as keyof typeof mbtiScores]++;
-            }
+            if (answer) mbtiScores[answer as keyof typeof mbtiScores]++;
         });
-        
         const mbtiCode = 
             (mbtiScores.E + mbtiScores.I > 0 ? (mbtiScores.E > mbtiScores.I ? 'E' : 'I') : '-') +
             (mbtiScores.S + mbtiScores.N > 0 ? (mbtiScores.S > mbtiScores.N ? 'S' : 'N') : '-') +
@@ -127,21 +126,10 @@ const CareerTest = () => {
 
         const hollandResults: { [key: string]: number } = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
         testData.holland.forEach((q, index) => {
-            if (answers.holland[index]) {
-                hollandResults[q.group] += answers.holland[index] || 0;
-            }
+            if (answers.holland[index]) hollandResults[q.group] += answers.holland[index] || 0;
         });
 
-        const finalResults = {
-            mbti: {
-                code: mbtiCode,
-                scores: mbtiScores,
-            },
-            eq: eqResults,
-            holland: hollandResults,
-            values: answers.values
-        };
-        setCalculatedResults(finalResults as any);
+        setCalculatedResults({ mbti: { code: mbtiCode, scores: mbtiScores }, eq: eqResults, holland: hollandResults, values: answers.values } as any);
         setShowResults(true);
     };
 
@@ -158,17 +146,13 @@ const CareerTest = () => {
             const q = testData.mbti[currentQuestion];
             return (
                 <>
-                    <div className="question">
-                        <h3>{q.question}</h3>
-                        <p style={{ color: '#667eea', marginBottom: '15px', fontStyle: 'italic' }}>💡 Chọn đáp án phù hợp nhất với bạn. Hệ thống sẽ tự động chuyển câu tiếp theo.</p>
-                        <div className="options">
-                            {q.options.map((opt: MBTIOption, index: number) => (
-                                <label key={index} className={`option ${answers.mbti[currentQuestion] === opt.value ? 'selected' : ''}`}>
-                                    <input type="radio" name={`mbti_${currentQuestion}`} value={opt.value} checked={answers.mbti[currentQuestion] === opt.value} onChange={() => selectOption('mbti', opt.value)} />
-                                    {String.fromCharCode(97 + index)}) {opt.text}
-                                </label>
-                            ))}
-                        </div>
+                    <div className="message ai-message"><h3>{q.question}</h3></div>
+                    <div className="user-options-container">
+                        {q.options.map((opt: MBTIOption, index: number) => (
+                            <button key={index} className={`user-option-button ${answers.mbti[currentQuestion] === opt.value ? 'selected' : ''}`} onClick={() => selectOption('mbti', opt.value)}>
+                                {opt.text}
+                            </button>
+                        ))}
                     </div>
                 </>
             );
@@ -177,37 +161,31 @@ const CareerTest = () => {
             const q = testData.eq[currentQuestion];
             return (
                 <>
-                    <div className="question">
-                        <h3>{q.question}</h3>
-                        <p style={{ color: '#667eea', marginBottom: '15px', fontStyle: 'italic' }}>💡 Chọn phương án phản ánh đúng nhất cách bạn sẽ phản ứng. Hệ thống sẽ tự động chuyển câu tiếp theo.</p>
-                        <div className="options">
-                            {q.options.map((opt: EQOption, index: number) => (
-                                <label key={index} className={`option ${answers.eq[currentQuestion] === opt.score ? 'selected' : ''}`}>
-                                    <input type="radio" name={`eq_${currentQuestion}`} value={opt.score} checked={answers.eq[currentQuestion] === opt.score} onChange={() => selectOption('eq', opt.score)} />
-                                    {String.fromCharCode(97 + index)}) {opt.text}
-                                </label>
-                            ))}
-                        </div>
+                    <div className="message ai-message"><h3>{q.question}</h3></div>
+                    <div className="user-options-container">
+                        {q.options.map((opt: EQOption, index: number) => (
+                            <button key={index} className={`user-option-button ${answers.eq[currentQuestion] === opt.score ? 'selected' : ''}`} onClick={() => selectOption('eq', opt.score)}>
+                                {opt.text}
+                            </button>
+                        ))}
                     </div>
                 </>
             );
         }
         if (currentSection === 'holland') {
             const q = testData.holland[currentQuestion];
-            const getRatingLabel = (rating: number) => ({ 1: 'Rất không thích', 2: 'Không thích', 3: 'Bình thường', 4: 'Thích', 5: 'Rất thích' }[rating] || '');
             return (
                 <>
-                    <div className="question">
-                        <h3>{q.question}</h3>
-                        <p style={{ color: '#667eea', marginBottom: '15px', fontStyle: 'italic' }}>💡 Đánh giá mức độ yêu thích của bạn với hoạt động này:</p>
-                        <div className="rating-options">
-                            {[1, 2, 3, 4, 5].map(rating => (
-                                <div key={rating} className={`rating-option ${answers.holland[currentQuestion] === rating ? 'selected' : ''}`} onClick={() => selectOption('holland', rating)}>
-                                    <div className="rating-number">{rating}</div>
-                                    <div className="rating-label">{getRatingLabel(rating)}</div>
-                                </div>
-                            ))}
-                        </div>
+                    <div className="message ai-message">
+                        <h3>Bạn cảm thấy thế nào về hoạt động này?</h3>
+                        <p>{q.question}</p>
+                    </div>
+                    <div className="user-options-container">
+                        {[1, 2, 3, 4, 5].map(rating => (
+                            <button key={rating} className={`user-option-button rating-button ${answers.holland[currentQuestion] === rating ? 'selected' : ''}`} onClick={() => selectOption('holland', rating)}>
+                                {rating}
+                            </button>
+                        ))}
                     </div>
                 </>
             );
@@ -215,17 +193,16 @@ const CareerTest = () => {
         if (currentSection === 'values') {
             return (
                 <>
-                    <div className="question">
-                        <h3>Hãy chọn 5 giá trị quan trọng nhất đối với bạn trong công việc tương lai:</h3>
-                        <div className="checkbox-group">
-                            {testData.values.map(value => (
-                                <label key={value.id} className={`checkbox-option ${answers.values.includes(value.id) ? 'selected' : ''}`}>
-                                    <input type="checkbox" id={value.id} value={value.id} checked={answers.values.includes(value.id)} onChange={() => toggleValue(value.id)} />
-                                    {value.text}
-                                </label>
-                            ))}
-                        </div>
-                        <p style={{ marginTop: '15px', color: '#667eea', fontWeight: 600 }}>Đã chọn: <span id="selectedCount">{answers.values.length}</span>/5</p>
+                    <div className="message ai-message">
+                        <h3>Hãy chọn 5 giá trị quan trọng nhất đối với bạn trong công việc.</h3>
+                        <p>Đã chọn: {answers.values.length}/5</p>
+                    </div>
+                    <div className="user-options-container">
+                        {testData.values.map(value => (
+                            <button key={value.id} className={`user-option-button ${answers.values.includes(value.id) ? 'selected' : ''}`} onClick={() => toggleValue(value.id)}>
+                                {value.text}
+                            </button>
+                        ))}
                     </div>
                 </>
             );
@@ -235,26 +212,26 @@ const CareerTest = () => {
 
     return (
         <div className="career-test-page">
-            <div className="container">
+            <div className="chat-container">
                 {showResults ? (
                     <Results results={calculatedResults} onRestart={restartTest} />
                 ) : (
-                    <div className="test-card">
-                        <div id="testContent">
+                    <>
+                        <div className="chat-messages">
                             {renderQuestion()}
+                            <div ref={messagesEndRef} />
                         </div>
-
-                        <div className="navigation">
-                            <button className="btn btn-secondary" onClick={previousQuestion} style={{ display: currentSection === 'mbti' && currentQuestion === 0 ? 'none' : 'block' }}>
-                                ⬅️ Quay lại
+                        <div className="chat-footer">
+                            <button className="btn btn-secondary" onClick={previousQuestion} style={{ visibility: currentSection === 'mbti' && currentQuestion === 0 ? 'hidden' : 'visible' }}>
+                                Quay lại
                             </button>
                             {(currentSection === 'holland' || currentSection === 'values') && (
                                 <button className="btn btn-primary" onClick={nextQuestion}>
-                                    {currentSection === 'values' ? 'Xem kết quả 🎉' : 'Tiếp theo ➡️'}
+                                    {currentSection === 'values' ? 'Xem kết quả' : 'Tiếp theo'}
                                 </button>
                             )}
                         </div>
-                    </div>
+                    </>
                 )}
             </div>
         </div>
