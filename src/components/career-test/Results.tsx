@@ -42,10 +42,50 @@ const Results: React.FC<ResultsProps> = ({ results, onRestart }) => {
                 <p className="text-gray-600 mt-2">Đây là bản phân tích chi tiết dựa trên các câu trả lời của bạn.</p>
             </div>
 
+            {/* Overview Section */}
+            <Card className="bg-gray-50">
+                <CardHeader>
+                    <CardTitle>Tổng quan về bạn</CardTitle>
+                    <CardDescription>Báo cáo này sẽ giúp bạn hiểu sâu hơn về bản thân qua 4 lăng kính chính:</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <ul className="space-y-3 text-gray-700">
+                        <li className="flex items-start gap-3">
+                            <Star className="h-5 w-5 text-yellow-500 mt-1 flex-shrink-0" />
+                            <div>
+                                <span className="font-semibold">Định hình phong cách - MBTI:</span>
+                                <p className="text-sm text-gray-600">Khám phá xu hướng tính cách tự nhiên và cách bạn tương tác với thế giới.</p>
+                            </div>
+                        </li>
+                        <li className="flex items-start gap-3">
+                            <CheckCircle2 className="h-5 w-5 text-green-500 mt-1 flex-shrink-0" />
+                            <div>
+                                <span className="font-semibold">Khám phá sở thích - Holland:</span>
+                                <p className="text-sm text-gray-600">Xác định các lĩnh vực công việc phù hợp nhất với sở thích và năng khiếu của bạn.</p>
+                            </div>
+                        </li>
+                         <li className="flex items-start gap-3">
+                            <Heart className="h-5 w-5 text-red-500 mt-1 flex-shrink-0" />
+                            <div>
+                                <span className="font-semibold">Phân tích Trí tuệ Cảm xúc - EQ:</span>
+                                <p className="text-sm text-gray-600">Đo lường năng lực nhận biết, quản lý cảm xúc của bản thân và người khác.</p>
+                            </div>
+                        </li>
+                        <li className="flex items-start gap-3">
+                            <BrainCircuit className="h-5 w-5 text-purple-500 mt-1 flex-shrink-0" />
+                            <div>
+                                <span className="font-semibold">Đánh giá Năng lực Tư duy:</span>
+                                <p className="text-sm text-gray-600">Kiểm tra khả năng xử lý thông tin qua logic, ngôn ngữ và không gian.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </CardContent>
+            </Card>
+
             {/* MBTI Card */}
             <Card>
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2"><Star className="text-yellow-500" />Phân tích Tính cách MBTI</CardTitle>
+                    <CardTitle className="flex items-center gap-2"><Star className="text-yellow-500" />Định hình phong cách - MBTI</CardTitle>
                     <CardDescription>Loại tính cách của bạn là: <span className="font-bold text-2xl text-blue-700">{mbti.code}</span> - {mbtiInfo.title}</CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -80,7 +120,7 @@ const Results: React.FC<ResultsProps> = ({ results, onRestart }) => {
             {/* Holland Card */}
             <Card>
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2"><CheckCircle2 className="text-green-500" />Sở thích Nghề nghiệp Holland</CardTitle>
+                    <CardTitle className="flex items-center gap-2"><CheckCircle2 className="text-green-500" />Khám phá sở thích - Holland</CardTitle>
                     <CardDescription>Các nhóm sở thích nổi bật và gợi ý nghề nghiệp phù hợp.</CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -102,7 +142,7 @@ const Results: React.FC<ResultsProps> = ({ results, onRestart }) => {
             {/* EQ Card */}
             <Card>
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2"><Heart className="text-red-500" />Trí tuệ Cảm xúc (EQ)</CardTitle>
+                    <CardTitle className="flex items-center gap-2"><Heart className="text-red-500" />Phân tích Trí tuệ Cảm xúc - EQ</CardTitle>
                     <CardDescription>Đánh giá 5 năng lực cảm xúc cốt lõi của bạn.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -121,7 +161,7 @@ const Results: React.FC<ResultsProps> = ({ results, onRestart }) => {
             {/* Cognitive Card */}
             <Card>
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2"><BrainCircuit className="text-purple-500" />Năng lực Nhận thức</CardTitle>
+                    <CardTitle className="flex items-center gap-2"><BrainCircuit className="text-purple-500" />Đánh giá Năng lực Tư duy</CardTitle>
                     <CardDescription>Điểm số thể hiện khả năng tư duy của bạn ở các lĩnh vực khác nhau.</CardDescription>
                 </CardHeader>
                 <CardContent>
