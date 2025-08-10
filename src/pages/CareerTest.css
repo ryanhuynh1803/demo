@@ -88,10 +88,15 @@ body {
     background-color: #7e22ce;
 }
 
+.message-content-wrapper {
+    max-width: 80%;
+    display: flex;
+    flex-direction: column;
+}
+
 .message-bubble {
     padding: 0.75rem 1rem;
     border-radius: 1.125rem; /* 18px */
-    max-width: 80%;
     line-height: 1.6;
 }
 
@@ -271,8 +276,9 @@ body {
 
 /* Question Source */
 .question-source {
-    margin-top: 8px;
-    text-align: right;
+    margin-top: 4px;
+    padding-right: 0.5rem;
+    align-self: flex-end;
     font-size: 0.75rem;
     font-style: italic;
     color: #6b7280; /* gray-500 */

@@ -123,8 +123,10 @@ const CareerTest = () => {
                     {chatHistory.map((msg) => (
                         <div key={msg.id} className={`message-container ${msg.sender}`}>
                             {msg.sender === 'ai' && <div className="avatar ai">N</div>}
-                            <div className={`message-bubble ${msg.sender}`}>
-                                {msg.content}
+                            <div className="message-content-wrapper">
+                                <div className={`message-bubble ${msg.sender}`}>
+                                    {msg.content}
+                                </div>
                                 {msg.sender === 'ai' && msg.section && (
                                     <div className="question-source">{msg.section.toUpperCase()}</div>
                                 )}
