@@ -15,6 +15,13 @@ type ChatMessage = {
     section?: string;
 };
 
+const sectionTitles: { [key: string]: string } = {
+    mbti: 'Định hình phong cách - MBTI',
+    holland: 'Khám phá sở thích - Holland',
+    eq: 'Phân tích Trí tuệ Cảm xúc - EQ',
+    cognitive: 'Đánh giá Năng lực Tư duy'
+};
+
 const CareerTest = () => {
     const [step, setStep] = useState(0);
     const [chatHistory, setChatHistory] = useState<ChatMessage[]>([]);
@@ -24,6 +31,16 @@ const CareerTest = () => {
     const [calculatedResults, setCalculatedResults] = useState(null);
     const [showSuggestions, setShowSuggestions] = useState(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
+
+    // Shuffle the test flow once on component mount
+    const [shuffledTestFlow] = useState(() => {
+        const array = [...testFlow];
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    });
 
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -50,11 +67,11 @@ const CareerTest = () => {
     };
 
     const addNextQuestion = (currentStep: number) => {
-        if (currentStep >= testFlow.length) {
+        if (currentStep >= shuffledTestFlow.length) {
             handleEndOfTest();
             return;
         }
-        const questionData = testFlow[currentStep];
+        const questionData = shuffledTestFlow[currentStep];
         addAiMessage(questionData.questionText, questionData.section);
     };
 
@@ -69,6 +86,7 @@ const CareerTest = () => {
 
     const handleEndOfTest = () => {
         addAiMessage("Cảm ơn bạn đã hoàn thành bài test. Tôi đang phân tích kết quả của bạn...");
+        // IMPORTANT: Use the original testFlow for calculation, not the shuffled one.
         const results = calculateResults(answers, testFlow);
         setCalculatedResults(results as any);
         setTimeout(() => {
@@ -77,8 +95,8 @@ const CareerTest = () => {
     };
 
     const renderOptions = () => {
-        if (step >= testFlow.length || isTyping) return null;
-        const questionData = testFlow[step];
+        if (step >= shuffledTestFlow.length || isTyping) return null;
+        const questionData = shuffledTestFlow[step];
         const { id, type, options } = questionData;
 
         const renderButton = (opt: Option) => (
@@ -128,7 +146,9 @@ const CareerTest = () => {
                                     {msg.content}
                                 </div>
                                 {msg.sender === 'ai' && msg.section && (
-                                    <div className="question-source">{msg.section.toUpperCase()}</div>
+                                    <div className="question-source">
+                                        {sectionTitles[msg.section as keyof typeof sectionTitles] || msg.section.toUpperCase()}
+                                    </div>
                                 )}
                             </div>
                             {msg.sender === 'user' && <div className="avatar user">U</div>}
