@@ -12,6 +12,7 @@ type ChatMessage = {
     id: number;
     sender: 'ai' | 'user';
     content: string | React.ReactNode;
+    section?: string;
 };
 
 const CareerTest = () => {
@@ -33,11 +34,11 @@ const CareerTest = () => {
         setTimeout(() => addNextQuestion(0), 1500);
     }, []);
 
-    const addAiMessage = (content: string | React.ReactNode) => {
+    const addAiMessage = (content: string | React.ReactNode, section?: string) => {
         setIsTyping(true);
         setShowSuggestions(false);
         setTimeout(() => {
-            setChatHistory(prev => [...prev, { id: Date.now(), sender: 'ai', content }]);
+            setChatHistory(prev => [...prev, { id: Date.now(), sender: 'ai', content, section }]);
             setIsTyping(false);
             setShowSuggestions(true);
         }, 1200);
@@ -54,7 +55,7 @@ const CareerTest = () => {
             return;
         }
         const questionData = testFlow[currentStep];
-        addAiMessage(questionData.questionText);
+        addAiMessage(questionData.questionText, questionData.section);
     };
 
     const handleResponse = (questionId: string, responseValue: any, responseText: string) => {
@@ -124,6 +125,9 @@ const CareerTest = () => {
                             {msg.sender === 'ai' && <div className="avatar ai">N</div>}
                             <div className={`message-bubble ${msg.sender}`}>
                                 {msg.content}
+                                {msg.sender === 'ai' && msg.section && (
+                                    <div className="question-source">{msg.section.toUpperCase()}</div>
+                                )}
                             </div>
                             {msg.sender === 'user' && <div className="avatar user">U</div>}
                         </div>

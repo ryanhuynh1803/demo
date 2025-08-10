@@ -268,3 +268,13 @@ body {
     font-size: 0.95rem;
     font-weight: 600;
 }
+
+/* Question Source */
+.question-source {
+    margin-top: 8px;
+    text-align: right;
+    font-size: 0.75rem;
+    font-style: italic;
+    color: #6b7280; /* gray-500 */
+    opacity: 0.8;
+}
