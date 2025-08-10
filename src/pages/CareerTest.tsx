@@ -41,7 +41,7 @@ const CareerTest = () => {
 
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    }, [chatHistory, isTyping]);
+    }, [chatHistory, isTyping, showSuggestions]);
 
     useEffect(() => {
         addAiMessage("Xin chào! Tôi là NaviU, trợ lý định hướng nghề nghiệp của bạn. Hãy cùng nhau khám phá tiềm năng của bạn nhé!");
@@ -50,6 +50,7 @@ const CareerTest = () => {
 
     const addAiMessage = (content: string | React.ReactNode) => {
         setIsTyping(true);
+        setShowSuggestions(false);
         setTimeout(() => {
             setChatHistory(prev => [...prev, { id: Date.now(), sender: 'ai', content }]);
             setIsTyping(false);
@@ -214,13 +215,17 @@ const CareerTest = () => {
                             <div className="message-bubble ai typing-indicator"><span></span><span></span><span></span></div>
                         </div>
                     )}
+                    
+                    <div className="suggestion-wrapper">
+                        <div className={`suggestion-container ${!showSuggestions || isTyping ? 'fade-out' : ''}`}>
+                            {renderOptions()}
+                        </div>
+                    </div>
+
                     <div ref={messagesEndRef} />
                 </div>
                 <div className="chat-footer">
                     <div className="footer-content">
-                        <div className={`suggestion-container ${!showSuggestions || isTyping ? 'fade-out' : ''}`}>
-                            {renderOptions()}
-                        </div>
                         <div className="input-container">
                             <input type="text" className="chat-input" placeholder="Vui lòng chọn một phương án ở trên" disabled />
                             <button className="icon-button" disabled><Paperclip size={20} /></button>

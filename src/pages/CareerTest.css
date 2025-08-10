@@ -129,24 +129,20 @@ body {
     100% { opacity: 0.2; }
 }
 
-/* Footer */
-.chat-footer {
-    padding: 1rem;
-    background-color: #ffffff;
-    border-top: 1px solid #e5e7eb;
-}
-
-.footer-content {
-    max-width: 48rem; /* max-w-3xl */
-    margin: 0 auto;
+/* Suggestions in chat */
+.suggestion-wrapper {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: -1rem; /* Pulls it closer to the user message */
+    margin-bottom: 1.5rem;
 }
 
 .suggestion-container {
-    margin-bottom: 1rem;
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    justify-content: center;
+    justify-content: flex-end;
+    max-width: 80%;
     transition: opacity 0.3s ease-out;
 }
 
@@ -169,6 +165,18 @@ body {
 .suggestion-button:hover {
     background-color: #e5e7eb;
     border-color: #d1d5db;
+}
+
+/* Footer */
+.chat-footer {
+    padding: 1rem;
+    background-color: #ffffff;
+    border-top: 1px solid #e5e7eb;
+}
+
+.footer-content {
+    max-width: 48rem; /* max-w-3xl */
+    margin: 0 auto;
 }
 
 .input-container {
