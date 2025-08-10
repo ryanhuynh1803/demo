@@ -3,14 +3,14 @@ import { testData } from '@/data/careerTestData.ts';
 import type { MBTIOption, EQOption, HollandQuestion, Value } from '@/types/careerTest.ts';
 import Results from '@/components/career-test/Results.tsx';
 import Header from '@/components/career-test/Header.tsx';
-import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { ArrowUp, Paperclip, Mic } from 'lucide-react';
 import './CareerTest.css';
 
 type ChatMessage = {
     id: number;
     sender: 'ai' | 'user';
-    type: 'text' | 'typing' | 'options';
-    content?: string | React.ReactNode;
+    content: string | React.ReactNode;
 };
 
 type AnswerState = {
@@ -29,6 +29,7 @@ const CareerTest = () => {
     const [isTyping, setIsTyping] = useState(false);
     const [showResults, setShowResults] = useState(false);
     const [calculatedResults, setCalculatedResults] = useState(null);
+    const [showSuggestions, setShowSuggestions] = useState(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
     const allQuestions = [
@@ -43,21 +44,25 @@ const CareerTest = () => {
     }, [chatHistory, isTyping]);
 
     useEffect(() => {
-        // Start the conversation
         addAiMessage("Xin chào! Tôi là NaviU, trợ lý định hướng nghề nghiệp của bạn. Hãy cùng nhau khám phá tiềm năng của bạn nhé!");
         setTimeout(() => addNextQuestion(0), 1500);
     }, []);
 
     const addAiMessage = (content: string | React.ReactNode) => {
-        setChatHistory(prev => [...prev, { id: Date.now(), sender: 'ai', type: 'text', content }]);
+        setIsTyping(true);
+        setTimeout(() => {
+            setChatHistory(prev => [...prev, { id: Date.now(), sender: 'ai', content }]);
+            setIsTyping(false);
+            setShowSuggestions(true);
+        }, 1200);
     };
 
     const addUserMessage = (content: string) => {
-        setChatHistory(prev => [...prev, { id: Date.now(), sender: 'user', type: 'text', content }]);
+        setShowSuggestions(false);
+        setChatHistory(prev => [...prev, { id: Date.now(), sender: 'user', content }]);
     };
 
     const addNextQuestion = (currentStep: number) => {
-        setIsTyping(false);
         if (currentStep >= allQuestions.length) {
             handleEndOfTest();
             return;
@@ -75,13 +80,14 @@ const CareerTest = () => {
         const questionData = allQuestions[currentStep];
         const { section } = questionData;
 
-        // Save answer
         setAnswers(prev => {
             const newAnswers = { ...prev };
             if (section === 'mbti') newAnswers.mbti[currentStep] = response;
             else if (section === 'eq') newAnswers.eq[currentStep - testData.mbti.length] = response;
-            else if (section === 'holland') newAnswers.holland[currentStep - testData.mbti.length - testData.eq.length] = response;
-            else if (section === 'values') {
+            else if (section === 'holland') {
+                const hollandIndex = currentStep - testData.mbti.length - testData.eq.length;
+                newAnswers.holland[hollandIndex] = response;
+            } else if (section === 'values') {
                 const newValues = [...prev.values];
                 const index = newValues.indexOf(response);
                 if (index > -1) newValues.splice(index, 1);
@@ -91,11 +97,9 @@ const CareerTest = () => {
             return newAnswers;
         });
 
-        // For non-values section, move to next question
         if (section !== 'values') {
-            setIsTyping(true);
             setStep(prev => prev + 1);
-            setTimeout(() => addNextQuestion(currentStep + 1), 1200);
+            setTimeout(() => addNextQuestion(currentStep + 1), 400);
         }
     };
     
@@ -105,22 +109,19 @@ const CareerTest = () => {
             return;
         }
         addUserMessage(`Tôi đã chọn xong 5 giá trị quan trọng nhất.`);
-        setIsTyping(true);
         setStep(prev => prev + 1);
-        setTimeout(() => addNextQuestion(step + 1), 1200);
+        setTimeout(() => addNextQuestion(step + 1), 400);
     }
 
     const handleEndOfTest = () => {
         addAiMessage("Cảm ơn bạn đã hoàn thành bài test. Tôi đang phân tích kết quả của bạn...");
         calculateAndShowResults();
         setTimeout(() => {
-            setIsTyping(false);
             setShowResults(true);
         }, 2000);
     };
     
     const calculateAndShowResults = () => {
-        // Calculation logic remains the same as before
         const mbtiScores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
         Object.values(answers.mbti).forEach(val => mbtiScores[val as keyof typeof mbtiScores]++);
         const mbtiCode = (mbtiScores.E > mbtiScores.I ? 'E' : 'I') + (mbtiScores.S > mbtiScores.N ? 'S' : 'N') + (mbtiScores.T > mbtiScores.F ? 'T' : 'F') + (mbtiScores.J > mbtiScores.P ? 'J' : 'P');
@@ -154,29 +155,30 @@ const CareerTest = () => {
         const questionData = allQuestions[step];
         const { section, options } = questionData as any;
 
+        const renderButton = (opt: any, handler: () => void, text: string, fullText?: string) => (
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <button className="suggestion-button" onClick={handler}>{text}</button>
+                </TooltipTrigger>
+                {fullText && text !== fullText && <TooltipContent><p>{fullText}</p></TooltipContent>}
+            </Tooltip>
+        );
+
         if (section === 'mbti' || section === 'eq') {
-            return options.map((opt: MBTIOption | EQOption, index: number) => (
-                <button key={index} className="user-option-button" onClick={() => handleUserResponse('score' in opt ? opt.score : opt.value, opt.text)}>
-                    {opt.text}
-                </button>
-            ));
+            return options.map((opt: MBTIOption | EQOption, index: number) => renderButton(opt, () => handleUserResponse('score' in opt ? opt.score : opt.value, opt.text), opt.text));
         }
         if (section === 'holland') {
-            return [1, 2, 3, 4, 5].map(rating => (
-                <button key={rating} className="user-option-button" onClick={() => handleUserResponse(rating, `Mức độ ${rating}/5`)}>
-                    {rating}
-                </button>
-            ));
+            return [1, 2, 3, 4, 5].map(rating => renderButton(rating, () => handleUserResponse(rating, `Mức độ ${rating}/5`), rating.toString(), `Mức độ quan tâm: ${rating}/5`));
         }
         if (section === 'values') {
             return (
                 <>
                     {options.map((opt: Value) => (
-                        <button key={opt.id} className={`user-option-button ${answers.values.includes(opt.id) ? 'selected' : ''}`} onClick={() => handleUserResponse(opt.id, opt.text)}>
+                        <button key={opt.id} className={`suggestion-button ${answers.values.includes(opt.id) ? 'selected' : ''}`} onClick={() => handleUserResponse(opt.id, opt.text.split(':')[0])}>
                             {opt.text.split(':')[0]}
                         </button>
                     ))}
-                    <Button onClick={handleFinishValues} disabled={answers.values.length !== 5}>Hoàn tất lựa chọn</Button>
+                    <button className="send-button" onClick={handleFinishValues} disabled={answers.values.length !== 5}><ArrowUp size={20} /></button>
                 </>
             );
         }
@@ -200,25 +202,32 @@ const CareerTest = () => {
                 <Header />
                 <div className="chat-messages">
                     {chatHistory.map((msg) => (
-                        <div key={msg.id} className={`message ${msg.sender}-message`}>
-                            <div className="message-content">{msg.content}</div>
+                        <div key={msg.id} className={`message-container ${msg.sender}`}>
+                            {msg.sender === 'ai' && <div className="avatar ai">N</div>}
+                            <div className={`message-bubble ${msg.sender}`}>{msg.content}</div>
+                            {msg.sender === 'user' && <div className="avatar user">U</div>}
                         </div>
                     ))}
                     {isTyping && (
-                        <div className="message ai-message">
-                            <div className="message-content typing-indicator"><span></span><span></span><span></span></div>
+                        <div className="message-container ai">
+                            <div className="avatar ai">N</div>
+                            <div className="message-bubble ai typing-indicator"><span></span><span></span><span></span></div>
                         </div>
                     )}
                     <div ref={messagesEndRef} />
                 </div>
                 <div className="chat-footer">
-                    <div>
-                        <div className={`user-options-container ${isTyping ? 'fade-out' : ''}`}>
+                    <div className="footer-content">
+                        <div className={`suggestion-container ${!showSuggestions || isTyping ? 'fade-out' : ''}`}>
                             {renderOptions()}
                         </div>
-                        <div className="chat-input-area">
-                            <input type="text" className="chat-footer-input" placeholder={isTyping ? "NaviU is typing..." : "Vui lòng chọn một phương án ở trên"} disabled />
+                        <div className="input-container">
+                            <input type="text" className="chat-input" placeholder="Vui lòng chọn một phương án ở trên" disabled />
+                            <button className="icon-button" disabled><Paperclip size={20} /></button>
+                            <button className="icon-button" disabled><Mic size={20} /></button>
+                            <button className="send-button" disabled><ArrowUp size={20} /></button>
                         </div>
+                        <p className="disclaimer">NaviU có thể hiển thị thông tin không chính xác. Hãy kiểm tra kỹ các câu trả lời.</p>
                     </div>
                 </div>
             </div>

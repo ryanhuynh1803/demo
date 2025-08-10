@@ -1,11 +1,14 @@
 import React from 'react';
+import { MoreHorizontal } from 'lucide-react';
 
 const Header = () => {
     return (
-        <div className="chat-header">
+        <header className="chat-header">
             <h1 className="chat-title">NaviU</h1>
-            <p className="chat-subtitle">Your Career Navigator</p>
-        </div>
+            <button className="chat-options-button">
+                <MoreHorizontal size={20} />
+            </button>
+        </header>
     );
 };
 
