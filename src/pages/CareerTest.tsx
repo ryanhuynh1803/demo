@@ -225,6 +225,12 @@ const CareerTest = () => {
                             <button className="btn btn-secondary" onClick={previousQuestion} style={{ visibility: currentSection === 'mbti' && currentQuestion === 0 ? 'hidden' : 'visible' }}>
                                 Quay lại
                             </button>
+                            <input
+                                type="text"
+                                className="chat-footer-input"
+                                placeholder="Chọn một tùy chọn ở trên"
+                                disabled
+                            />
                             {(currentSection === 'holland' || currentSection === 'values') && (
                                 <button className="btn btn-primary" onClick={nextQuestion}>
                                     {currentSection === 'values' ? 'Xem kết quả' : 'Tiếp theo'}

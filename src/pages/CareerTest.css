@@ -99,7 +99,22 @@
     background-color: #f9fafb;
     border-top: 1px solid #e5e7eb;
     display: flex;
-    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.chat-footer-input {
+    flex-grow: 1;
+    padding: 10px 16px;
+    border-radius: 20px;
+    border: 1px solid #d1d5db;
+    background-color: #fff;
+    font-size: 0.95rem;
+}
+
+.chat-footer-input:disabled {
+    background-color: #f3f4f6;
+    cursor: not-allowed;
 }
 
 .btn {
@@ -110,6 +125,7 @@
     font-size: 0.95rem;
     font-weight: 600;
     transition: all 0.2s ease;
+    white-space: nowrap;
 }
 
 .btn-primary {
