@@ -1,21 +1,26 @@
 export interface Option {
-  text: string; // Dùng cho nhãn của nút
-  value: string | number; // Giá trị được lưu lại
-  description?: string; // Mô tả đầy đủ, dùng cho tooltip hoặc kết quả
-  imageUrl?: string; // URL hình ảnh cho các lựa chọn bằng hình ảnh
+  text: string;
+  value: string | number;
+  description?: string;
+  imageUrl?: string;
 }
 
 export type QuestionType = 'single-choice' | 'multi-select' | 'likert';
 
+export type QuestionSection = 'mbti' | 'eq' | 'cognitive' | 'holland';
+
 export interface Question {
   id: string;
-  section: 'mbti' | 'eq' | 'holland' | 'values' | 'misc';
+  section: QuestionSection;
   type: QuestionType;
   questionText: string;
-  imageUrl?: string; // URL hình ảnh đi kèm câu hỏi
   options: Option[];
-  maxSelections?: number; // Số lựa chọn tối đa cho multi-select
-  group?: string; // Dùng để nhóm các câu hỏi (ví dụ: EI, SN trong MBTI)
+  group: string; // Ví dụ: 'EI', 'SN' cho MBTI; 'selfAware' cho EQ; 'logic' cho Cognitive
+  // Dành cho câu hỏi có đáp án đúng và độ khó
+  correctAnswer?: string | number;
+  difficulty?: 'easy' | 'medium' | 'hard';
+  // Dành cho câu hỏi EQ với điểm số tùy chỉnh cho mỗi phương án
+  scoring?: { [key: string]: number };
 }
 
 export interface TestData {

@@ -12,7 +12,6 @@ type ChatMessage = {
     id: number;
     sender: 'ai' | 'user';
     content: string | React.ReactNode;
-    imageUrl?: string;
 };
 
 const CareerTest = () => {
@@ -34,11 +33,11 @@ const CareerTest = () => {
         setTimeout(() => addNextQuestion(0), 1500);
     }, []);
 
-    const addAiMessage = (content: string | React.ReactNode, imageUrl?: string) => {
+    const addAiMessage = (content: string | React.ReactNode) => {
         setIsTyping(true);
         setShowSuggestions(false);
         setTimeout(() => {
-            setChatHistory(prev => [...prev, { id: Date.now(), sender: 'ai', content, imageUrl }]);
+            setChatHistory(prev => [...prev, { id: Date.now(), sender: 'ai', content }]);
             setIsTyping(false);
             setShowSuggestions(true);
         }, 1200);
@@ -55,36 +54,17 @@ const CareerTest = () => {
             return;
         }
         const questionData = testFlow[currentStep];
-        addAiMessage(questionData.questionText, questionData.imageUrl);
+        addAiMessage(questionData.questionText);
     };
 
-    const handleResponse = (questionId: string, questionType: string, responseValue: any, responseText: string) => {
+    const handleResponse = (questionId: string, responseValue: any, responseText: string) => {
         if (isTyping) return;
 
-        if (questionType === 'multi-select') {
-            const currentAnswers = answers[questionId] || [];
-            const newAnswers = currentAnswers.includes(responseValue)
-                ? currentAnswers.filter((v: any) => v !== responseValue)
-                : [...currentAnswers, responseValue];
-            setAnswers(prev => ({ ...prev, [questionId]: newAnswers }));
-        } else {
-            addUserMessage(responseText);
-            setAnswers(prev => ({ ...prev, [questionId]: responseValue }));
-            setStep(prev => prev + 1);
-            setTimeout(() => addNextQuestion(step + 1), 400);
-        }
-    };
-    
-    const handleFinishMultiSelect = () => {
-        const questionData = testFlow[step];
-        if (!answers[questionData.id] || answers[questionData.id]?.length !== questionData.maxSelections) {
-            alert(`Vui lòng chọn đủ ${questionData.maxSelections} giá trị.`);
-            return;
-        }
-        addUserMessage(`Tôi đã chọn xong ${questionData.maxSelections} giá trị quan trọng nhất.`);
+        addUserMessage(responseText);
+        setAnswers(prev => ({ ...prev, [questionId]: responseValue }));
         setStep(prev => prev + 1);
         setTimeout(() => addNextQuestion(step + 1), 400);
-    }
+    };
 
     const handleEndOfTest = () => {
         addAiMessage("Cảm ơn bạn đã hoàn thành bài test. Tôi đang phân tích kết quả của bạn...");
@@ -98,14 +78,14 @@ const CareerTest = () => {
     const renderOptions = () => {
         if (step >= testFlow.length || isTyping) return null;
         const questionData = testFlow[step];
-        const { id, type, options, maxSelections } = questionData;
+        const { id, type, options } = questionData;
 
         const renderButton = (opt: Option) => (
             <Tooltip key={opt.value.toString()}>
                 <TooltipTrigger asChild>
                     <button 
-                        className={`suggestion-button ${type === 'multi-select' && answers[id]?.includes(opt.value) ? 'selected' : ''}`}
-                        onClick={() => handleResponse(id, type, opt.value, opt.description || opt.text)}
+                        className="suggestion-button"
+                        onClick={() => handleResponse(id, opt.value, opt.description || opt.text)}
                     >
                         {opt.text}
                     </button>
@@ -118,15 +98,6 @@ const CareerTest = () => {
             case 'single-choice':
             case 'likert':
                 return options.map(renderButton);
-            case 'multi-select':
-                return (
-                    <>
-                        {options.map(renderButton)}
-                        <button className="send-button" onClick={handleFinishMultiSelect} disabled={!answers[id] || answers[id]?.length !== maxSelections}>
-                            <ArrowUp size={20} />
-                        </button>
-                    </>
-                );
             default:
                 return null;
         }
@@ -152,7 +123,6 @@ const CareerTest = () => {
                         <div key={msg.id} className={`message-container ${msg.sender}`}>
                             {msg.sender === 'ai' && <div className="avatar ai">N</div>}
                             <div className={`message-bubble ${msg.sender}`}>
-                                {msg.imageUrl && <img src={msg.imageUrl} alt="question visual" className="question-image" />}
                                 {msg.content}
                             </div>
                             {msg.sender === 'user' && <div className="avatar user">U</div>}
