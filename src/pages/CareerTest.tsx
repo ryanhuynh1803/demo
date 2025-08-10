@@ -5,6 +5,7 @@ import Results from '@/components/career-test/Results.tsx';
 import Header from '@/components/career-test/Header.tsx';
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ArrowUp, Paperclip, Mic } from 'lucide-react';
+import { calculateResults } from '@/utils/calculateResults';
 import './CareerTest.css';
 
 type ChatMessage = {
@@ -76,7 +77,7 @@ const CareerTest = () => {
     
     const handleFinishMultiSelect = () => {
         const questionData = testFlow[step];
-        if (answers[questionData.id]?.length !== questionData.maxSelections) {
+        if (!answers[questionData.id] || answers[questionData.id]?.length !== questionData.maxSelections) {
             alert(`Vui lòng chọn đủ ${questionData.maxSelections} giá trị.`);
             return;
         }
@@ -87,50 +88,11 @@ const CareerTest = () => {
 
     const handleEndOfTest = () => {
         addAiMessage("Cảm ơn bạn đã hoàn thành bài test. Tôi đang phân tích kết quả của bạn...");
-        calculateAndShowResults();
+        const results = calculateResults(answers, testFlow);
+        setCalculatedResults(results as any);
         setTimeout(() => {
             setShowResults(true);
         }, 2000);
-    };
-    
-    const calculateAndShowResults = () => {
-        const mbtiScores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
-        const eqResults: { [key: string]: any } = {};
-        const hollandResults: { [key: string]: number } = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
-        let valuesResult: any[] = [];
-
-        testFlow.forEach(q => {
-            const answer = answers[q.id];
-            if (answer === undefined) return;
-
-            switch(q.section) {
-                case 'mbti':
-                    mbtiScores[answer as keyof typeof mbtiScores]++;
-                    break;
-                case 'eq':
-                    if (!eqResults[q.group!]) eqResults[q.group!] = { score: 0, count: 0 };
-                    eqResults[q.group!].score += answer;
-                    eqResults[q.group!].count++;
-                    break;
-                case 'holland':
-                    hollandResults[q.group! as keyof typeof hollandResults] += answer;
-                    break;
-                case 'values':
-                    valuesResult = q.options
-                        .filter(opt => answer.includes(opt.value))
-                        .map(opt => ({ id: opt.value, text: opt.description }));
-                    break;
-            }
-        });
-
-        const mbtiCode = (mbtiScores.E > mbtiScores.I ? 'E' : 'I') + (mbtiScores.S > mbtiScores.N ? 'S' : 'N') + (mbtiScores.T > mbtiScores.F ? 'T' : 'F') + (mbtiScores.J > mbtiScores.P ? 'J' : 'P');
-        Object.keys(eqResults).forEach(key => {
-            const maxScore = eqResults[key].count * 2;
-            eqResults[key].maxScore = maxScore;
-            eqResults[key].level = eqResults[key].score >= maxScore * 0.75 ? 'Tốt' : eqResults[key].score >= maxScore * 0.5 ? 'Có tiềm năng' : 'Cần trau dồi';
-        });
-
-        setCalculatedResults({ mbti: { code: mbtiCode, scores: mbtiScores }, eq: eqResults, holland: hollandResults, values: valuesResult } as any);
     };
 
     const renderOptions = () => {
@@ -139,7 +101,7 @@ const CareerTest = () => {
         const { id, type, options, maxSelections } = questionData;
 
         const renderButton = (opt: Option) => (
-            <Tooltip>
+            <Tooltip key={opt.value.toString()}>
                 <TooltipTrigger asChild>
                     <button 
                         className={`suggestion-button ${type === 'multi-select' && answers[id]?.includes(opt.value) ? 'selected' : ''}`}
@@ -160,7 +122,7 @@ const CareerTest = () => {
                 return (
                     <>
                         {options.map(renderButton)}
-                        <button className="send-button" onClick={handleFinishMultiSelect} disabled={answers[id]?.length !== maxSelections}>
+                        <button className="send-button" onClick={handleFinishMultiSelect} disabled={!answers[id] || answers[id]?.length !== maxSelections}>
                             <ArrowUp size={20} />
                         </button>
                     </>
