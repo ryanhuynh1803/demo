@@ -1,7 +1,6 @@
 import React from 'react';
 import { mbtiDescriptions } from '@/data/mbtiDescriptions';
 import { hollandInfo } from '@/data/hollandDescriptions';
-import { testData } from '@/data/careerTestData';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
@@ -31,8 +30,6 @@ const Results: React.FC<ResultsProps> = ({ results, onRestart }) => {
         selfAware: 'Tự nhận thức', selfRegulation: 'Tự điều chỉnh', motivation: 'Động lực',
         empathy: 'Thấu cảm', socialSkills: 'Kỹ năng xã hội'
     };
-
-    const selectedValues = testData.values.filter(v => values.includes(v.id));
 
     return (
         <div className="results test-card space-y-6" id="results">
@@ -127,7 +124,7 @@ const Results: React.FC<ResultsProps> = ({ results, onRestart }) => {
                 </CardHeader>
                 <CardContent>
                     <ul className="space-y-2">
-                        {selectedValues.map(value => (
+                        {values.map((value: any) => (
                             <li key={value.id} className="flex items-start">
                                 <CheckCircle2 className="h-5 w-5 mr-2 text-purple-600 flex-shrink-0 mt-1" />
                                 <span>{value.text}</span>

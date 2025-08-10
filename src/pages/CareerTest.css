@@ -107,6 +107,14 @@ body {
     border-bottom-right-radius: 0.25rem;
 }
 
+.question-image {
+    width: 100%;
+    max-height: 250px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 12px;
+}
+
 /* Typing Indicator */
 .typing-indicator {
     display: flex;
@@ -165,6 +173,11 @@ body {
 .suggestion-button:hover {
     background-color: #e5e7eb;
     border-color: #d1d5db;
+}
+.suggestion-button.selected {
+    background-color: #2563eb;
+    color: white;
+    border-color: #2563eb;
 }
 
 /* Footer */
